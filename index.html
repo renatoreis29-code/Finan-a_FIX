@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Controle Financeiro Pessoal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Cor da barra / tema (PWA) -->
+  <meta name="theme-color" content="#ffffff" />
+
+  <!-- Manifest do PWA (se já existir) -->
+  <link rel="manifest" href="manifest.json" />
+
+  <link rel="stylesheet" href="./style.css?v=1" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">💰</span>
+        <span class="logo-text">Finanças</span>
+      </div>
+      <nav class="menu">
+        <button class="menu-item active" data-page="page-entry">Entrada de Dados</button>
+        <button class="menu-item" data-page="page-dashboard">Dashboard</button>
+        <button class="menu-item" data-page="page-annual">Relatório Anual</button>
+      </nav>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- PÁGINA 1 – ENTRADA -->
+      <section id="page-entry" class="page active">
+        <header class="page-header">
+          <h1>Entrada de Dados</h1>
+          <div class="filters">
+            <label>
+              Ano:
+              <select id="entryYear"></select>
+            </label>
+            <label>
+              Mês:
+              <select id="entryMonth"></select>
+            </label>
+            <!-- Botão: Repetir mês anterior -->
+            <button id="btnCopyPrevious" class="btn-secondary">
+              Repetir mês anterior
+            </button>
+          </div>
+        </header>
+
+        <section class="card">
+          <h2>Lançamento rápido</h2>
+          <div class="form-grid">
+            <label>
+              Tipo:
+              <select id="entryType">
+                <option value="">Selecione</option>
+                <option value="receita">Receita</option>
+                <option value="despesa">Despesa</option>
+              </select>
+            </label>
+
+            <label>
+              Bloco:
+              <select id="entryBlock">
+                <option value="">Selecione</option>
+              </select>
+            </label>
+
+            <label>
+              Categoria:
+              <select id="entryCategory">
+                <option value="">Selecione</option>
+                <option value="fixo">Custos Fixos</option>
+                <option value="variavel">Custos Variáveis</option>
+              </select>
+            </label>
+
+            <label>
+              Subcategoria:
+              <div class="subcat-wrapper">
+                <select id="entrySubcategory">
+                  <option value="">Selecione</option>
+                </select>
+                <button type="button" id="btnAddSubcategory" class="btn-small">+</button>
+              </div>
+            </label>
+
+            <label>
+              Valor (R$):
+              <input
+                type="text"
+                id="entryActual"
+                inputmode="decimal"
+                placeholder="0,00"
+              />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button id="btnAddEntry" class="btn-primary">Adicionar lançamento</button>
+            <button id="btnCancelEdit" class="btn-secondary hidden">Cancelar edição</button>
+          </div>
+
+          <p id="entryMessage" class="message"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-header-inline">
+            <h2>Lançamentos do mês</h2>
+            <div class="form-actions-inline">
+              <button id="btnClearMonth" class="btn-danger">Limpar mês</button>
+              <button id="btnExport" class="btn-secondary">Exportar JSON</button>
+              <label class="btn-secondary file-label">
+                Importar JSON
+                <input type="file" id="fileImport" accept=".json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table id="entryTable">
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th>Bloco</th>
+                  <th>Categoria</th>
+                  <th>Subcategoria</th>
+                  <th>Valor (R$)</th>
+                  <th>Pago?</th>
+                  <th>Situação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- linhas dinâmicas -->
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="6">Total Receitas</th>
+                  <th id="totalIncome">R$ 0,00</th>
+                  <th></th>
+                </tr>
+                <tr>
+                  <th colspan="6">Total Despesas</th>
+                  <th id="totalExpense">R$ 0,00</th>
+                  <th></th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- PÁGINA 2 – DASHBOARD -->
+      <section id="page-dashboard" class="page">
+        <header class="page-header">
+          <h1>Dashboard</h1>
+          <div class="filters">
+            <label>
+              Ano:
+              <select id="dashYear"></select>
+            </label>
+            <label>
+              Mês:
+              <select id="dashMonth"></select>
+            </label>
+            <label>
+              Mostrar:
+              <select id="dashFilter">
+                <option value="all">Todos</option>
+                <option value="paid">Apenas pagos</option>
+                <option value="unpaid">Apenas pendentes</option>
+              </select>
+            </label>
+          </div>
+        </header>
+
+        <section class="cards-grid">
+          <div class="card card-kpi">
+            <h3>Recebimentos do mês</h3>
+            <p id="kpiIncome" class="kpi-value">R$ 0,00</p>
+          </div>
+          <div class="card card-kpi">
+            <h3>Gastos do mês</h3>
+            <p id="kpiExpense" class="kpi-value">R$ 0,00</p>
+          </div>
+          <div class="card card-kpi">
+            <h3>Saldo do mês</h3>
+            <p id="kpiBalance" class="kpi-value">R$ 0,00</p>
+          </div>
+          <div class="card card-kpi">
+            <h3>Saldo acumulado no ano</h3>
+            <p id="kpiYearBalance" class="kpi-value">R$ 0,00</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Resumo de pagamentos do mês</h2>
+          <p>Gastos pagos: <strong id="kpiPaidExpenses">R$ 0,00</strong></p>
+          <p>Gastos em aberto: <strong id="kpiUnpaidExpenses">R$ 0,00</strong></p>
+          <p id="dashboardFilterInfo" class="small-muted"></p>
+        </section>
+
+        <section class="charts-grid">
+          <div class="card">
+            <h2>Despesas por bloco</h2>
+            <canvas id="chartExpensesByBlock"></canvas>
+          </div>
+          <div class="card">
+            <h2>Distribuição das despesas</h2>
+            <canvas id="chartExpensesDistribution"></canvas>
+          </div>
+          <div class="card">
+            <h2>Custos Fixos x Variáveis</h2>
+            <canvas id="chartExpensesByCategory"></canvas>
+          </div>
+          <div class="card chart-full">
+            <h2>Evolução no ano</h2>
+            <canvas id="chartYearEvolution"></canvas>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Resumo do mês</h2>
+          <p id="dashboardSummary">
+            Nenhum dado para o período selecionado.
+          </p>
+        </section>
+      </section>
+
+      <!-- PÁGINA 3 – RELATÓRIO ANUAL -->
+      <section id="page-annual" class="page">
+        <header class="page-header">
+          <h1>Relatório Anual</h1>
+          <div class="filters">
+            <label>
+              Ano:
+              <select id="annualYear"></select>
+            </label>
+          </div>
+        </header>
+
+        <section class="card">
+          <h2>Resumo anual por bloco</h2>
+          <div class="table-wrapper">
+            <table id="annualTable">
+              <thead>
+                <tr>
+                  <th>Bloco</th>
+                  <th>Total despesas (R$)</th>
+                  <th>% do total anual</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- linhas dinâmicas -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Gráfico anual por bloco</h2>
+          <canvas id="chartAnnualBlocks"></canvas>
+        </section>
+
+        <section class="card">
+          <h2>Resumo anual</h2>
+          <p id="annualSummary">Nenhum dado para o ano selecionado.</p>
+        </section>
+
+        <section class="card">
+          <h2>Blocos mensais</h2>
+          <div id="monthlyBlocks">
+            <!-- detalhes por mês -->
+          </div>
+        </section>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js" defer></script>
+
+  <!-- Registro do Service Worker (se sw.js existir) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .catch(err => console.error('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
